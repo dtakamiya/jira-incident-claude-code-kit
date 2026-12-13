@@ -203,12 +203,24 @@ def config_template_classification():
     assert t["mapping"]["conditional_rows"] is None
     assert p["dummy_fixtures"]["approved_additional_locations"] == []
     assert p["checks"]["research_only"] == []
+    assert p["checks"]["human_confirmations"] == []
     assert p["jira"]["include_attachments"] is False and p["jira"]["include_comments"] is False
     assert p["data_classification"]["derived_inherits_source"] is True
     assert p["data_classification"]["downgrade_requires_human_approval"] is True
     assert t["required"]["severe_leaks_max"] == 0
     assert t["mapping"]["conflict_priority"] == ["no_go", "re_poc", "conditional_go", "go"]
 check("config template field classification defaults", config_template_classification)
+
+def config_gate_definitions_present():
+    # design.md A2の2定義が、受け入れ条件とテンプレートから消えていないこと（意味の検証ではない）
+    design = (ROOT/"docs/design.md").read_text(encoding="utf-8")
+    acceptance = (ROOT/"tests/acceptance.md").read_text(encoding="utf-8")
+    for text in (design, acceptance):
+        assert "human_check" in text and "checks.human_confirmations" in text
+        assert "phase1_required: [{}]" in text and "jira_projects" in text and "TODO" in text
+    assert "{item, confirmed_by, confirmed_at, conclusion, evidence}" in design
+    assert "{item, owner, contact, deadline, result, evidence, constraints}" in design
+check("config gate human_check and list-element definitions", config_gate_definitions_present)
 
 print(f"\n{checks-len(errors)}/{checks} checks passed")
 sys.exit(1 if errors else 0)
