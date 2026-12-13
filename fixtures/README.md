@@ -7,6 +7,6 @@
 
 期待値はダミー完走の確認用であり、実チケットの正解分類ではありません。実データの正解ラベルは人が付けます。ダミー成果物の `source_kind` と `data_classification` は両方 `synthetic_dummy` とし、`reference_only` や `poc_storage` へ倒しません。
 
-ダミー入口が既定で読めるのは `fixtures/tickets.json` だけです。任意パス、未承認の置き場、シンボリックリンク等は、`dummy-` 等の命名があっても拒否します。追加の置き場は `config/phase0.yaml` の `dummy_fixtures.approved_additional_locations` へ使用前に承認・記録されたリポジトリ内の架空fixtureだけです（設計の正本は `docs/design.md` A7）。
+ダミー入口が既定で読めるのは `fixtures/tickets.json` だけです。任意パス、未承認の置き場、シンボリックリンク等は、`dummy-` 等の命名があっても拒否します。追加の置き場は `config/phase0.yaml` の `dummy_fixtures.approved_additional_locations` へ使用前に承認・記録されたリポジトリ内の架空fixtureだけです。内部関数を含むテスト用のルート・設定・置き場差し替え口も本番コードに残しません。別環境のテストはリポジトリコピー側にfixture・設定を用意してそのコピーのコードを実行します（設計の正本は `docs/design.md` A7）。
 
 検証: リポジトリ直下で `python3 tools/validate_kit.py`
