@@ -87,7 +87,7 @@ if Draft202012Validator:
     check("reject run-record without injection_suspicion", rejects("run-record.schema.json", lambda d: d["inputs"][0].pop("injection_suspicion")))
     check("reject run-record bad injection_suspicion", rejects("run-record.schema.json", lambda d: d["inputs"][0].update(injection_suspicion="confirmed")))
     check("reject run-record single versions.schema", rejects("run-record.schema.json", lambda d: d["versions"].update(schema=d["versions"].pop("schemas")["extraction"])))
-    check("reject run-record schema 1.1", rejects("run-record.schema.json", lambda d: d.update(schema_version="1.1")))
+    check("reject run-record schema 1.2", rejects("run-record.schema.json", lambda d: d.update(schema_version="1.2")))
 
     # reference_only: 参照メタ情報だけを通し、本文由来の内容値を全欄で拒否する
     def reference_only():
@@ -134,6 +134,48 @@ if Draft202012Validator:
         except AssertionError: return
         raise AssertionError("件数不一致が通った")
     check("reject run-record count mismatch (deterministic check)", mismatch_rejected)
+
+    # 実行状態決定表（design.md A6）: 状態・件数・failuresの主な関係をスキーマで強制する
+    def run_record(status, results=None, failures=None, n_inputs=None):
+        d = example("run-record.json")
+        d["status"] = status
+        d["results"] = {k: 0 for k in d["results"]}; d["results"].update(results or {})
+        d["failures"] = [{"scope": x, "reason": "dummy", "retry_condition": "dummy"} for x in (failures or [])]
+        n = sum(d["results"].values()) if n_inputs is None else n_inputs
+        d["inputs"] = [{"issue_id": f"dummy-{i}", "content_hash": None, "fetch_state": "fetched",
+                        "injection_suspicion": "not_checked"} for i in range(n)]
+        return d
+    def status_case(*a, **kw): return lambda: run_record(*a, **kw)
+    check("accept succeeded with needs_confirmation/needs_review only",
+          accepts("run-record.schema.json", status_case("succeeded", {"needs_confirmation": 1, "needs_review": 1})))
+    check("accept succeeded with zero enumerated inputs",
+          accepts("run-record.schema.json", status_case("succeeded")))
+    for field in ("unavailable", "quarantined", "failed"):
+        check(f"reject succeeded with {field}",
+              rejects("run-record.schema.json", lambda d: None, status_case("succeeded", {"processed": 1, field: 1}, [field])))
+    check("reject succeeded with failures",
+          rejects("run-record.schema.json", lambda d: None, status_case("succeeded", {"processed": 1}, ["run"])))
+    check("accept partially_failed with quarantine and unavailable",
+          accepts("run-record.schema.json", status_case("partially_failed", {"processed": 1, "quarantined": 1, "unavailable": 1}, ["quarantined", "unavailable"])))
+    check("reject partially_failed without abnormal inputs",
+          rejects("run-record.schema.json", lambda d: None, status_case("partially_failed", {"processed": 1}, ["run"])))
+    check("reject partially_failed without completed inputs",
+          rejects("run-record.schema.json", lambda d: None, status_case("partially_failed", {"failed": 1}, ["failed"])))
+    check("reject partially_failed without failures",
+          rejects("run-record.schema.json", lambda d: None, status_case("partially_failed", {"processed": 1, "failed": 1})))
+    check("accept failed before enumeration",
+          accepts("run-record.schema.json", status_case("failed", failures=["run"])))
+    check("accept failed with only abnormal inputs",
+          accepts("run-record.schema.json", status_case("failed", {"unavailable": 1, "failed": 1}, ["unavailable", "failed"])))
+    check("reject failed with completed inputs",
+          rejects("run-record.schema.json", lambda d: None, status_case("failed", {"needs_review": 1, "failed": 1}, ["failed"])))
+    check("reject failed without failures",
+          rejects("run-record.schema.json", lambda d: None, status_case("failed")))
+    check("accept stopped before enumeration",
+          accepts("run-record.schema.json", status_case("stopped", failures=["run"])))
+    check("reject stopped after enumeration",
+          rejects("run-record.schema.json", lambda d: None, status_case("stopped", {"failed": 1}, ["run"])))
+    check("reject run-record without failures", rejects("run-record.schema.json", lambda d: d.pop("failures")))
 
 def links():
     missing = []

@@ -9,7 +9,7 @@
 
 - 判定表（分母付き）、手作業との比較または制約、反映先別件数
 - P1受け入れ条件の確認済み／未確認／対象外
-- 処理失敗（`failed`）、隔離、要確認（`needs_confirmation`）、見直し要（`needs_review`）、取得不能（`unavailable`）の件数と理由、件数合計＝入力件数の確認、注入疑い（`injection_suspicion: suspected`）の件数（本文は載せない。疑いであって確定判定ではない）
+- 処理失敗（`failed`）、隔離、要確認（`needs_confirmation`）、見直し要（`needs_review`）、取得不能（`unavailable`）の件数と理由、件数合計＝入力件数の確認、design.md A6の決定表による実行 `status` と `failures`（`succeeded` は異常入力がないことで、全件処理済みや受け入れ達成ではない）、注入疑い（`injection_suspicion: suspected`）の件数（本文は載せない。疑いであって確定判定ではない）
 - 10〜20件で分からないこと
 - Goの場合のPhase 2対象選定材料、手作業・テスト化・チケット品質改善との比較
 - 成果物の保持／削除の実施状況

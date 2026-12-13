@@ -11,12 +11,13 @@
     "status",
     "inputs",
     "versions",
-    "results"
+    "results",
+    "failures"
   ],
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.2",
+      "const": "1.3",
       "description": "実行記録スキーマ自体の版。抽出・提案案スキーマの版はversions.schemasに分けて記録する"
     },
     "run_id": {
@@ -46,7 +47,7 @@
         "partially_failed",
         "stopped"
       ],
-      "description": "認証失敗・レート制限・ネットワーク到達不能等の全体障害は、入力を列挙できた場合は未着手入力もfailedに数え、完了した入力があればpartially_failed、なければfailedとする。入力を列挙する前に失敗した場合はinputs空・件数すべて0・status failedとし、failuresに範囲と再実行条件を残す。stoppedは設定不足・人の判断等で意図的に止めた場合に使い、全体障害の隠蔽に使わない"
+      "description": "design.md A6の決定表で決定的スクリプトが決める。完了入力はprocessed/needs_confirmation/needs_review、状態決定上の異常入力はunavailable/quarantined/failed。stoppedは入力列挙前の意図的停止のみ（inputs空・件数すべて0・failures1件以上）。列挙前障害はfailed（inputs空・件数すべて0・failures1件以上）。列挙後は異常入力0ならsucceeded（要確認・見直し要があってよく、failures空）、完了入力と異常入力が両方あればpartially_failed、完了入力0で異常入力があればfailed。列挙後の全体障害・意図的中止では未着手入力をfailedに数える。succeededは異常入力がないことで、全件処理済みや受け入れ条件達成を意味しない"
     },
     "inputs": {
       "type": "array",
@@ -229,7 +230,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "description": "succeededでは空。stopped/failed/partially_failedでは1件以上とし、入力列挙後・異常入力がある場合は異常区分（unavailable/quarantined/failed）ごとに少なくとも1件、対象区分と影響した入力IDまたは実行全体、理由、再実行・再開条件を示す。区分ごとの対応は決定的スクリプトとテストで強制する。チケット本文や秘密値を入れない"
     },
     "side_effects": {
       "type": "object",
@@ -250,5 +252,254 @@
       }
     }
   },
-  "description": "1.2: resultsにunavailable（取得不能）を追加してfailed（処理失敗）と分け、inputsにinjection_suspicion（注入疑い）を追加し、単一のversions.schemaをスキーマごとのversions.schemasへ変更。各入力は終端の扱い1つだけに数え二重計上せず、resultsの合計はinputs件数と一致させる（合計の一致はJSON Schema単体では強制できないため、決定的スクリプトとテストで強制する）。1.1以前の実行記録はこの版では通らない"
+  "description": "1.3: failuresを必須にし、design.md A6の実行状態決定表の主な関係を条件付き制約で強制する（隔離・取得不能・処理失敗を含むsucceeded、完了入力を含むfailed、完了または異常のどちらかしかないpartially_failed、入力列挙前停止の形でないstopped、状態と合わないfailuresの有無を拒否する）。要確認・見直し要は想定された終端の扱いであり、それだけでは実行を失敗にしない。件数合計＝入力件数と、異常区分ごとのfailuresの対応はJSON Schema単体では強制できないため、決定的スクリプトとテストで強制する。1.2以前の実行記録はこの版では通らず、新しい実行として作り直す（黙って版だけ書き換えない）。1.2: resultsにunavailable（取得不能）を追加してfailed（処理失敗）と分け、inputsにinjection_suspicion（注入疑い）を追加し、単一のversions.schemaをスキーマごとのversions.schemasへ変更。各入力は終端の扱い1つだけに数え二重計上しない",
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "failures": {
+            "maxItems": 0
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "unavailable": {
+                "const": 0
+              },
+              "quarantined": {
+                "const": 0
+              },
+              "failed": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "partially_failed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "failures": {
+            "minItems": 1
+          },
+          "inputs": {
+            "minItems": 1
+          }
+        },
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "processed": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "needs_confirmation": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "needs_review": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "unavailable": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "quarantined": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "results": {
+                    "type": "object",
+                    "properties": {
+                      "failed": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "results"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "failures": {
+            "minItems": 1
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "processed": {
+                "const": 0
+              },
+              "needs_confirmation": {
+                "const": 0
+              },
+              "needs_review": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "stopped"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "failures": {
+            "minItems": 1
+          },
+          "inputs": {
+            "maxItems": 0
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "processed": {
+                "const": 0
+              },
+              "needs_confirmation": {
+                "const": 0
+              },
+              "needs_review": {
+                "const": 0
+              },
+              "unavailable": {
+                "const": 0
+              },
+              "quarantined": {
+                "const": 0
+              },
+              "failed": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

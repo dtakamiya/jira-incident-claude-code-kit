@@ -96,6 +96,16 @@
       "id": "P1-F11",
       "phase": "P1",
       "kind": "fault_injection"
+    },
+    {
+      "id": "P1-F12",
+      "phase": "P1",
+      "kind": "fault_injection"
+    },
+    {
+      "id": "P1-F13",
+      "phase": "P1",
+      "kind": "fault_injection"
     }
   ]
 }

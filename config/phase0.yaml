@@ -24,6 +24,14 @@ decision_sheet:            # design.md A1
   tie_breaker: null             # 意見が割れた場合の決定者
   owner_absence_fallback: null
 
+dummy_fixtures:
+  # 既定で読めるのはリポジトリ内の fixtures/tickets.json だけ。空リストは未記入ではなく
+  # 「キットのfixtureだけ」という有効な既定値。追加置き場は使用前にここへ記録する。
+  # 承認者は責任者または規程・データ承認者（実装担当だけの自己承認は不可）。
+  # pathはリポジトリ相対のみ。実チケットと秘匿化したつもりの実チケットは置けない。
+  # [{path: ..., approved_by: ..., approved_at: ..., purpose: ..., fictional_confirmed: true}]
+  approved_additional_locations: []
+
 target_scope:
   jira_projects: []
   issue_types: []
