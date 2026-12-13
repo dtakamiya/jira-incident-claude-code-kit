@@ -1,6 +1,7 @@
 # Phase 0確認結果（人が記入する）
 # - 秘密値（トークン等）を書かない。環境変数名だけを書く。
-# - 必須項目が null / 空 / プレースホルダの間、実装は実データ処理を拒否すること。
+# - 必須・決定必須（空リスト可）・条件付き・固定方針・任意の区分は design.md A2「設定項目の区分」が正本。
+# - 必須項目が null / 空 / プレースホルダの間、実装は実データ処理を拒否すること。false と 0 は未記入ではない。
 # - 未確認は null のままにし、推測で埋めない。
 schema_version: "1.0"
 
@@ -44,7 +45,7 @@ jira:                      # A3: 形態・版・制約は実環境で確認す�
   version: null
   stable_issue_id_field: null
   auth_method: null
-  credential_env_vars: []  # 環境変数名だけ。実値を書かない
+  credential_env_vars: []  # 条件付き。環境変数の秘密値が必要な認証では非空。環境変数名だけを書き、実値を書かない
   required_fields:
     phenomenon: null       # 事象（専用欄か自由記述かも記録）
     root_cause: null
@@ -64,7 +65,7 @@ jira:                      # A3: 形態・版・制約は実環境で確認す�
 llm_and_data:
   ticket_send_allowed: null
   product_code_send_allowed: null
-  product_code_read_scope: []   # 読むリポジトリと範囲
+  product_code_read_scope: []   # 条件付き。製品コード・設定を読む場合は非空。読まない場合は static_check_conditions に明記
   static_check_conditions: null
   provider_retention_and_training: null
   external_llm: null            # true なら送信前全件監査が必須
@@ -93,14 +94,14 @@ redaction:
 sample:
   proposal_ticket_count: null   # 目安10〜20件。統計的根拠のある数ではない
   selection_method: null
-  exclusion_reasons: []
-  independent_scorers: null
+  exclusion_reasons: null  # 決定必須。除外がなければ []（nullは未決定）
+  independent_scorers: null  # 独立採点の形（人数等。2名でない場合もその形を記録）
   disagreement_rule: null
   manual_baseline_scope: null
 
 checks:
   phase1_required: []      # A3必須表。{item, owner, contact, deadline, result, evidence, constraints}
-  research_only: []        # A3調査のみ。決定はPhase 2判断まで
+  research_only: []        # A3調査のみ。任意で、空でもPhase 1開始を止めない。決定はPhase 2判断まで
 
 inventory:                 # A4。分母付きで記録する
   ticket_counts: null

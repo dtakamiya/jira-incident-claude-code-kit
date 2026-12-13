@@ -1,6 +1,7 @@
 # PoC判定閾値（結果を見る前に人が固定する。design.md A13）
 # - 品質・分類の閾値は比率ではなく件数。
-# - null の間は実データPoCを開始しない。事後に都合よく広げない。
+# - 必須・決定必須（空リスト可）・条件付き・固定方針・方針文の区分は design.md A2「設定項目の区分」が正本。
+# - 必須項目が null の間は実データPoCを開始しない。false と 0 は未記入ではない。事後に都合よく広げない。
 schema_version: "1.0"
 fixed_at: null
 fixed_by: null
@@ -24,13 +25,13 @@ limits:
 
 mapping:
   # 条件付きGoにできる主要行と許容超過件数を開始前に記入する
-  conditional_rows: []     # 例: [evidence_errors, routing_mismatches]
-  conditional_excess_max: null
-  conditional_terms: null  # 条件・期限・再確認方法の決め方
+  conditional_rows: null   # 決定必須。条件付きGoの対象行がなければ []（nullは未決定）。例: [evidence_errors, routing_mismatches]
+  conditional_excess_max: null  # conditional_rows が非空なら必須。[] なら null でよい
+  conditional_terms: null  # conditional_rows が非空なら必須（条件・期限・再確認方法の決め方）。[] なら null でよい
   go_means: "proceed to Phase 2 target selection only; not implementation or production approval"
   conflict_priority: [no_go, re_poc, conditional_go, go]
 
-reference_only:            # 目標化しない
+reference_only:            # 方針文。目標化せず、閾値の必須項目にもしない
   adoptable_proposals: "record count and share; do not target"
   manual_comparison: "record difference or constraints"
   routing_counts: "no threshold"

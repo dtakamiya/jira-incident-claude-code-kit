@@ -195,5 +195,20 @@ def cases_match_acceptance():
     if ids != table: raise AssertionError(f"cases.json {ids} != acceptance.md {table}")
 check("cases.json IDs match acceptance.md", cases_match_acceptance)
 
+def config_template_classification():
+    # design.md A2: 決定必須は初期null（[]は人の決定）、既定値・固定方針はテンプレート値のまま
+    p = yaml.safe_load((ROOT/"config/phase0.yaml").read_text(encoding="utf-8"))
+    t = yaml.safe_load((ROOT/"config/poc-thresholds.yaml").read_text(encoding="utf-8"))
+    assert p["sample"]["exclusion_reasons"] is None
+    assert t["mapping"]["conditional_rows"] is None
+    assert p["dummy_fixtures"]["approved_additional_locations"] == []
+    assert p["checks"]["research_only"] == []
+    assert p["jira"]["include_attachments"] is False and p["jira"]["include_comments"] is False
+    assert p["data_classification"]["derived_inherits_source"] is True
+    assert p["data_classification"]["downgrade_requires_human_approval"] is True
+    assert t["required"]["severe_leaks_max"] == 0
+    assert t["mapping"]["conflict_priority"] == ["no_go", "re_poc", "conditional_go", "go"]
+check("config template field classification defaults", config_template_classification)
+
 print(f"\n{checks-len(errors)}/{checks} checks passed")
 sys.exit(1 if errors else 0)

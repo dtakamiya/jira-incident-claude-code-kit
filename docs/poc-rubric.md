@@ -36,7 +36,7 @@ shadowの発火・誤検出・押し出し指標はPhase 1のGo判定に入れ�
 
 ## 写像規則
 
-「条件付き候補」にできる行と許容する超過件数は、開始前に `config/poc-thresholds.yaml` の `mapping` へ記入する。
+「条件付き候補」にできる行は開始前に `config/poc-thresholds.yaml` の `mapping.conditional_rows` へ記入する。対象行がなければ `[]` とし（`null` は未決定）、その場合 `conditional_excess_max`／`conditional_terms` は `null` でよい。対象行がある場合は許容する超過件数と条件も必須とする。区分の正本は [design.md](design.md) A2。
 
 - **Go**：必須と主要をすべて満たし、所有者と承認能力のあるPhase 2候補がある。意味は**Phase 2対象選定へ進むことだけ**であり、実装や本導入の承認ではない。
 - **条件付きGo**：必須を満たし、主要の未達が事前に定めた対象行・超過件数以内で、条件・期限・再確認方法を明記できる。
