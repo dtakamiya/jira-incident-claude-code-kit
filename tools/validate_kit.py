@@ -222,5 +222,16 @@ def config_gate_definitions_present():
     assert "{item, owner, contact, deadline, result, evidence, constraints}" in design
 check("config gate human_check and list-element definitions", config_gate_definitions_present)
 
+def reader_and_unknown_key_definitions_present():
+    # design.md A2/A7の3定義が受け入れ条件から消えていないこと（意味の検証ではない）
+    design = (ROOT/"docs/design.md").read_text(encoding="utf-8")
+    acceptance = (ROOT/"tests/acceptance.md").read_text(encoding="utf-8")
+    for text in (design, acceptance):
+        assert "_read_yaml(path)" in text and "ファイル読み取り補助すべて" in text
+        assert "approver: 123" in text and "approver: false" in text
+        assert "phase0.yaml:jira.mystery_nested" in text
+    assert "checks.research_only" in design and "未知キーの下は辿らず" in design
+check("file-reader, structured-type and nested unknown-key definitions", reader_and_unknown_key_definitions_present)
+
 print(f"\n{checks-len(errors)}/{checks} checks passed")
 sys.exit(1 if errors else 0)
