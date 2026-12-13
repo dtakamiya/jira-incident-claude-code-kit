@@ -146,5 +146,12 @@ def links():
     if missing: raise AssertionError("; ".join(missing))
 check("markdown relative links", links)
 
+def cases_match_acceptance():
+    # cases.jsonとacceptance.mdの表のIDが、順序も含めて一致すること
+    ids = [c["id"] for c in json.loads((ROOT/"tests/cases.json").read_text(encoding="utf-8"))["cases"]]
+    table = re.findall(r"^\| (P1-[NF]\d+) \|", (ROOT/"tests/acceptance.md").read_text(encoding="utf-8"), flags=re.M)
+    if ids != table: raise AssertionError(f"cases.json {ids} != acceptance.md {table}")
+check("cases.json IDs match acceptance.md", cases_match_acceptance)
+
 print(f"\n{checks-len(errors)}/{checks} checks passed")
 sys.exit(1 if errors else 0)
