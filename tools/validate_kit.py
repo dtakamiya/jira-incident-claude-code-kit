@@ -5,6 +5,10 @@ import copy, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# 依存環境と生成物はキット本体ではない。中のJSON/YAML/Markdownで件数が膨らんだり誤失敗したりしないよう走査から外す。
+EXCLUDED_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".tox", ".nox", "runs", "outputs"}
+def kit_files(pattern):
+    return sorted(p for p in ROOT.rglob(pattern) if not EXCLUDED_DIRS.intersection(p.relative_to(ROOT).parts))
 errors, checks = [], 0
 
 def check(name, fn):
@@ -29,11 +33,11 @@ if missing:
     sys.exit(1)
 print("OK   dependency PyYAML / jsonschema"); checks += 1
 
-json_files = sorted(ROOT.rglob("*.json"))
+json_files = kit_files("*.json")
 for p in json_files:
     check(f"json {p.relative_to(ROOT)}", lambda p=p: json.loads(p.read_text(encoding="utf-8")))
 if yaml:
-    for p in sorted(list(ROOT.rglob("*.yaml")) + list(ROOT.rglob("*.yml"))):
+    for p in sorted(kit_files("*.yaml") + kit_files("*.yml")):
         check(f"yaml {p.relative_to(ROOT)}", lambda p=p: yaml.safe_load(p.read_text(encoding="utf-8")))
 
 if Draft202012Validator:
@@ -72,10 +76,26 @@ if Draft202012Validator:
         errs=list(Draft202012Validator(schemas["pattern-proposal.schema.json"]).iter_errors(d))
         if errs: raise AssertionError("; ".join(e.message for e in errs))
     check("accept formally undecided owner/expiry", undecided_ok)
+    check("reject run-record without unavailable", rejects("run-record.schema.json", lambda d: d["results"].pop("unavailable")))
+    check("reject run-record negative unavailable", rejects("run-record.schema.json", lambda d: d["results"].update(unavailable=-1)))
+    check("reject run-record without injection_suspicion", rejects("run-record.schema.json", lambda d: d["inputs"][0].pop("injection_suspicion")))
+    check("reject run-record bad injection_suspicion", rejects("run-record.schema.json", lambda d: d["inputs"][0].update(injection_suspicion="confirmed")))
+    check("reject run-record single versions.schema", rejects("run-record.schema.json", lambda d: d["versions"].update(schema=d["versions"].pop("schemas")["extraction"])))
+    check("reject run-record schema 1.1", rejects("run-record.schema.json", lambda d: d.update(schema_version="1.1")))
+    def counts_match(d):
+        # 合計=入力件数はJSON Schema単体では強制できない。実装側も同じ検査を決定的スクリプトとテストで強制すること。
+        if sum(d["results"].values()) != len(d["inputs"]): raise AssertionError("results合計がinputs件数と一致しない")
+    check("run-record counts match inputs", lambda: counts_match(example("run-record.json")))
+    def mismatch_rejected():
+        d = example("run-record.json"); d["results"]["unavailable"] += 1
+        try: counts_match(d)
+        except AssertionError: return
+        raise AssertionError("件数不一致が通った")
+    check("reject run-record count mismatch (deterministic check)", mismatch_rejected)
 
 def links():
     missing = []
-    for p in ROOT.rglob("*.md"):
+    for p in kit_files("*.md"):
         text = re.sub(r"```.*?```", "", p.read_text(encoding="utf-8"), flags=re.S)
         for target in re.findall(r"\]\(([^)]+)\)", text):
             if target.startswith(("http://","https://","#","mailto:")): continue

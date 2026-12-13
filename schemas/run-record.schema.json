@@ -16,7 +16,8 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.1"
+      "const": "1.2",
+      "description": "実行記録スキーマ自体の版。抽出・提案案スキーマの版はversions.schemasに分けて記録する"
     },
     "run_id": {
       "type": "string",
@@ -53,7 +54,8 @@
         "required": [
           "issue_id",
           "content_hash",
-          "fetch_state"
+          "fetch_state",
+          "injection_suspicion"
         ],
         "additionalProperties": false,
         "properties": {
@@ -73,7 +75,16 @@
               "unavailable",
               "quarantined",
               "failed"
-            ]
+            ],
+            "description": "unavailableは既知IDを個別に取得できない場合（削除と権限喪失を区別できない場合を含む）。認証失敗・レート制限・ネットワーク到達不能等の実行全体または一時的な失敗はfailed"
+          },
+          "injection_suspicion": {
+            "enum": [
+              "suspected",
+              "not_detected",
+              "not_checked"
+            ],
+            "description": "本文中の命令らしきものの疑い。suspectedは疑いであり確定判定ではなく、not_detectedは不在の証明ではない。取得不能等で本文を確認していない場合はnot_checked。本文や秘匿情報はここへ複製しない"
           }
         }
       }
@@ -83,7 +94,7 @@
       "required": [
         "model",
         "prompt",
-        "schema",
+        "schemas",
         "redaction"
       ],
       "additionalProperties": false,
@@ -96,9 +107,26 @@
           "type": "string",
           "minLength": 1
         },
-        "schema": {
-          "type": "string",
-          "minLength": 1
+        "schemas": {
+          "type": "object",
+          "required": [
+            "extraction",
+            "pattern_proposal"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "extraction": {
+              "type": "string",
+              "minLength": 1,
+              "description": "抽出スキーマの版"
+            },
+            "pattern_proposal": {
+              "type": "string",
+              "minLength": 1,
+              "description": "実行パターン案スキーマの版"
+            }
+          },
+          "description": "スキーマごとの版。実行記録自体の版は最上位のschema_version"
         },
         "redaction": {
           "type": "string",
@@ -142,6 +170,7 @@
         "processed",
         "needs_confirmation",
         "needs_review",
+        "unavailable",
         "quarantined",
         "failed"
       ],
@@ -161,13 +190,19 @@
           "minimum": 0,
           "description": "見直し要。差し戻し・取り下げ等を既知照合で検知し、既存提案案の見直しが必要になった件数。要確認とは別に数える"
         },
+        "unavailable": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "取得不能。既知IDを個別に取得できない件数（削除と権限喪失をAPIで区別できない場合を含む。推定で削除と決めない）。見直しや所有者確認の対象になっても、終端件数はここにだけ数える"
+        },
         "quarantined": {
           "type": "integer",
           "minimum": 0
         },
         "failed": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "処理失敗。スキーマ不一致、認証失敗・レート制限・ネットワーク到達不能等の実行全体または一時的な失敗を含む。個別IDの取得不能（unavailable）は含めない"
         }
       },
       "description": "互いに排他的な終端の扱いの件数。二重計上しない"
@@ -214,5 +249,5 @@
       }
     }
   },
-  "description": "1.1: resultsにneeds_review（見直し要）を追加。各入力は終端の扱い1つだけに数え二重計上せず、resultsの合計はinputs件数と一致させる（合計の一致は決定的スクリプトで検証する）"
+  "description": "1.2: resultsにunavailable（取得不能）を追加してfailed（処理失敗）と分け、inputsにinjection_suspicion（注入疑い）を追加し、単一のversions.schemaをスキーマごとのversions.schemasへ変更。各入力は終端の扱い1つだけに数え二重計上せず、resultsの合計はinputs件数と一致させる（合計の一致はJSON Schema単体では強制できないため、決定的スクリプトとテストで強制する）。1.1以前の実行記録はこの版では通らない"
 }
