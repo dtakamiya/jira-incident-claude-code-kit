@@ -59,10 +59,16 @@ if Draft202012Validator:
 
     # 否定系: スキーマの穴が再び開いていないことを確認する
     def example(name): return json.loads((ROOT/"fixtures/examples"/name).read_text(encoding="utf-8"))
-    def rejects(schema, mutate):
+    EXAMPLES = {"run-record.schema.json": "run-record.json", "pattern-proposal.schema.json": "pattern-proposal.json", "extraction.schema.json": "extraction.json"}
+    def rejects(schema, mutate, base=None):
         def run():
-            d = copy.deepcopy(example("run-record.json" if "run" in schema else "pattern-proposal.json")); mutate(d)
+            d = copy.deepcopy(base() if base else example(EXAMPLES[schema])); mutate(d)
             if Draft202012Validator(schemas[schema]).is_valid(d): raise AssertionError("不正な入力が通った")
+        return run
+    def accepts(schema, make):
+        def run():
+            errs = list(Draft202012Validator(schemas[schema]).iter_errors(make()))
+            if errs: raise AssertionError("; ".join(e.message for e in errs))
         return run
     check("reject run-record without needs_review", rejects("run-record.schema.json", lambda d: d["results"].pop("needs_review")))
     check("reject run-record negative needs_review", rejects("run-record.schema.json", lambda d: d["results"].update(needs_review=-1)))
@@ -82,6 +88,42 @@ if Draft202012Validator:
     check("reject run-record bad injection_suspicion", rejects("run-record.schema.json", lambda d: d["inputs"][0].update(injection_suspicion="confirmed")))
     check("reject run-record single versions.schema", rejects("run-record.schema.json", lambda d: d["versions"].update(schema=d["versions"].pop("schemas")["extraction"])))
     check("reject run-record schema 1.1", rejects("run-record.schema.json", lambda d: d.update(schema_version="1.1")))
+
+    # reference_only: 参照メタ情報だけを通し、本文由来の内容値を全欄で拒否する
+    def reference_only():
+        d = example("extraction.json")
+        d.update(source_kind="real_ticket", data_classification="reference_only", impact=None,
+                 scope={"components": [], "path_candidates": [], "apis": []},
+                 why_missed={"detection": None, "review": None, "test": None},
+                 duplicate_candidates=[{"ref": "issue-ref", "relation": "unknown", "reason": None}],
+                 open_questions=[])
+        for f in ("failure_mode", "violated_invariant", "stated_countermeasure"):
+            d[f].update(value=None, basis="withheld")
+        for item in d["trigger_conditions"]:
+            item.update(value=None, basis="withheld")
+        return d
+    check("accept reference_only extraction with references only", accepts("extraction.schema.json", reference_only))
+    check("reject reference_only stated value", rejects("extraction.schema.json", lambda d: d["failure_mode"].update(value="content", basis="stated"), reference_only))
+    check("reject reference_only trigger value", rejects("extraction.schema.json", lambda d: d["trigger_conditions"][0].update(value="content", basis="inferred"), reference_only))
+    check("reject reference_only impact", rejects("extraction.schema.json", lambda d: d.update(impact="content"), reference_only))
+    check("reject reference_only scope", rejects("extraction.schema.json", lambda d: d["scope"].update(components=["component"]), reference_only))
+    check("reject reference_only why_missed", rejects("extraction.schema.json", lambda d: d["why_missed"].update(review="content"), reference_only))
+    check("reject reference_only duplicate reason", rejects("extraction.schema.json", lambda d: d["duplicate_candidates"][0].update(reason="content"), reference_only))
+    check("reject reference_only open questions", rejects("extraction.schema.json", lambda d: d.update(open_questions=["content"]), reference_only))
+    def real_poc():
+        d = example("extraction.json"); d.update(source_kind="real_ticket", data_classification="poc_storage"); return d
+    check("accept real poc_storage extraction", accepts("extraction.schema.json", real_poc))
+    check("reject real ticket as synthetic_dummy", rejects("extraction.schema.json", lambda d: d.update(source_kind="real_ticket")))
+    check("reject synthetic dummy as poc_storage", rejects("extraction.schema.json", lambda d: d.update(data_classification="poc_storage")))
+    check("reject withheld outside reference_only", rejects("extraction.schema.json", lambda d: d["failure_mode"].update(value=None, basis="withheld")))
+    check("reject extraction schema 1.0", rejects("extraction.schema.json", lambda d: d.update(schema_version="1.0")))
+    def real_proposal():
+        d = example("pattern-proposal.json"); d.update(source_kind="real_ticket", data_classification="poc_storage"); return d
+    check("accept real poc_storage proposal", accepts("pattern-proposal.schema.json", real_proposal))
+    check("reject reference_only proposal", rejects("pattern-proposal.schema.json", lambda d: d.update(source_kind="real_ticket", data_classification="reference_only")))
+    check("reject real proposal as synthetic_dummy", rejects("pattern-proposal.schema.json", lambda d: d.update(source_kind="real_ticket")))
+    check("reject synthetic proposal as proposal_ok", rejects("pattern-proposal.schema.json", lambda d: d.update(data_classification="proposal_ok")))
+    check("reject pattern-proposal schema 1.1", rejects("pattern-proposal.schema.json", lambda d: d.update(schema_version="1.1")))
     def counts_match(d):
         # 合計=入力件数はJSON Schema単体では強制できない。実装側も同じ検査を決定的スクリプトとテストで強制すること。
         if sum(d["results"].values()) != len(d["inputs"]): raise AssertionError("results合計がinputs件数と一致しない")

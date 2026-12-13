@@ -8,6 +8,7 @@
     "pattern_id",
     "status",
     "data_classification",
+    "source_kind",
     "routing",
     "validity",
     "existing_countermeasure_check",
@@ -28,7 +29,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.1"
+      "const": "1.2"
     },
     "pattern_id": {
       "type": "string",
@@ -40,10 +41,18 @@
     },
     "data_classification": {
       "enum": [
-        "reference_only",
         "poc_storage",
-        "proposal_ok"
-      ]
+        "proposal_ok",
+        "synthetic_dummy"
+      ],
+      "description": "提案案は内容を持つためreference_onlyでは作らない。実チケットはpoc_storage／proposal_ok、synthetic_dummyは架空fixture専用"
+    },
+    "source_kind": {
+      "enum": [
+        "synthetic_dummy",
+        "real_ticket"
+      ],
+      "description": "入力の由来。実行モードと入力経路から決定的スクリプトが付け、LLMや提案案の自己申告で決めない。synthetic_dummyは架空fixture専用"
     },
     "routing": {
       "enum": [
@@ -260,7 +269,7 @@
       }
     }
   },
-  "description": "1.1: owner/expiryを決定済み/未定を区別する正式な形へ変更",
+  "description": "1.2: source_kindで架空fixtureと実チケットを分け、synthetic_dummyを架空専用区分とした。内容を持つ提案案はreference_onlyの元チケットからは作らないため、reference_onlyを区分から外した。1.1: owner/expiryを決定済み/未定を区別する正式な形へ変更。1.1以前の提案案はこの版では通らない",
   "$defs": {
     "decided_or_undecided": {
       "type": "object",
@@ -368,5 +377,48 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "synthetic_dummy"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data_classification": {
+            "const": "synthetic_dummy"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "real_ticket"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data_classification": {
+            "enum": [
+              "poc_storage",
+              "proposal_ok"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

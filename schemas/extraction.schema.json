@@ -6,6 +6,7 @@
   "required": [
     "schema_version",
     "source",
+    "source_kind",
     "data_classification",
     "failure_mode",
     "violated_invariant",
@@ -20,7 +21,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "source": {
       "type": "object",
@@ -50,12 +51,21 @@
         }
       }
     },
+    "source_kind": {
+      "enum": [
+        "synthetic_dummy",
+        "real_ticket"
+      ],
+      "description": "入力の由来。実行モードと入力経路から決定的スクリプトが付け、LLMや抽出結果の自己申告で決めない。synthetic_dummyは架空fixture専用で、実チケットには使えない"
+    },
     "data_classification": {
       "enum": [
         "reference_only",
         "poc_storage",
-        "proposal_ok"
-      ]
+        "proposal_ok",
+        "synthetic_dummy"
+      ],
+      "description": "実チケットはreference_only／poc_storage／proposal_okのいずれか。synthetic_dummyは架空fixture専用で、Phase 0設定で実データに選ぶ区分ではない"
     },
     "failure_mode": {
       "type": "object",
@@ -76,8 +86,10 @@
           "enum": [
             "stated",
             "inferred",
-            "unknown"
-          ]
+            "unknown",
+            "withheld"
+          ],
+          "description": "withheldはreference_onlyのため内容を成果物へ移していないことを示す。不明（unknown）とは分ける"
         },
         "evidence": {
           "type": "array",
@@ -91,12 +103,13 @@
             "properties": {
               "field": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "許可リスト上のフィールド名等の参照情報。本文や引用を入れない"
               },
               "ref": {
                 "type": "string",
                 "minLength": 1,
-                "description": "根拠参照。原文そのものを入れない"
+                "description": "課題ID・リビジョン・フィールド等を指す不透明な根拠参照。原文、要約、本文由来の値を入れない"
               }
             }
           }
@@ -107,7 +120,10 @@
           "if": {
             "properties": {
               "basis": {
-                "const": "unknown"
+                "enum": [
+                  "unknown",
+                  "withheld"
+                ]
               }
             },
             "required": [
@@ -169,8 +185,10 @@
           "enum": [
             "stated",
             "inferred",
-            "unknown"
-          ]
+            "unknown",
+            "withheld"
+          ],
+          "description": "withheldはreference_onlyのため内容を成果物へ移していないことを示す。不明（unknown）とは分ける"
         },
         "evidence": {
           "type": "array",
@@ -184,12 +202,13 @@
             "properties": {
               "field": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "許可リスト上のフィールド名等の参照情報。本文や引用を入れない"
               },
               "ref": {
                 "type": "string",
                 "minLength": 1,
-                "description": "根拠参照。原文そのものを入れない"
+                "description": "課題ID・リビジョン・フィールド等を指す不透明な根拠参照。原文、要約、本文由来の値を入れない"
               }
             }
           }
@@ -200,7 +219,10 @@
           "if": {
             "properties": {
               "basis": {
-                "const": "unknown"
+                "enum": [
+                  "unknown",
+                  "withheld"
+                ]
               }
             },
             "required": [
@@ -264,8 +286,10 @@
             "enum": [
               "stated",
               "inferred",
-              "unknown"
-            ]
+              "unknown",
+              "withheld"
+            ],
+            "description": "withheldはreference_onlyのため内容を成果物へ移していないことを示す。不明（unknown）とは分ける"
           },
           "evidence": {
             "type": "array",
@@ -279,12 +303,13 @@
               "properties": {
                 "field": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "description": "許可リスト上のフィールド名等の参照情報。本文や引用を入れない"
                 },
                 "ref": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "根拠参照。原文そのものを入れない"
+                  "description": "課題ID・リビジョン・フィールド等を指す不透明な根拠参照。原文、要約、本文由来の値を入れない"
                 }
               }
             }
@@ -295,7 +320,10 @@
             "if": {
               "properties": {
                 "basis": {
-                  "const": "unknown"
+                  "enum": [
+                    "unknown",
+                    "withheld"
+                  ]
                 }
               },
               "required": [
@@ -422,8 +450,10 @@
           "enum": [
             "stated",
             "inferred",
-            "unknown"
-          ]
+            "unknown",
+            "withheld"
+          ],
+          "description": "withheldはreference_onlyのため内容を成果物へ移していないことを示す。不明（unknown）とは分ける"
         },
         "evidence": {
           "type": "array",
@@ -437,12 +467,13 @@
             "properties": {
               "field": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "許可リスト上のフィールド名等の参照情報。本文や引用を入れない"
               },
               "ref": {
                 "type": "string",
                 "minLength": 1,
-                "description": "根拠参照。原文そのものを入れない"
+                "description": "課題ID・リビジョン・フィールド等を指す不透明な根拠参照。原文、要約、本文由来の値を入れない"
               }
             }
           }
@@ -453,7 +484,10 @@
           "if": {
             "properties": {
               "basis": {
-                "const": "unknown"
+                "enum": [
+                  "unknown",
+                  "withheld"
+                ]
               }
             },
             "required": [
@@ -519,7 +553,11 @@
             ]
           },
           "reason": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "重複判定の理由。reference_onlyでは内容を移さないためnull"
           }
         }
       }
@@ -548,10 +586,217 @@
           "minLength": 1
         },
         "schema_version": {
-          "type": "string",
-          "minLength": 1
+          "const": "1.1"
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "synthetic_dummy"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data_classification": {
+            "const": "synthetic_dummy"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "real_ticket"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data_classification": {
+            "enum": [
+              "reference_only",
+              "poc_storage",
+              "proposal_ok"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_classification": {
+            "const": "reference_only"
+          }
+        },
+        "required": [
+          "data_classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "failure_mode": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "basis": {
+                "const": "withheld"
+              }
+            }
+          },
+          "violated_invariant": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "basis": {
+                "const": "withheld"
+              }
+            }
+          },
+          "stated_countermeasure": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "basis": {
+                "const": "withheld"
+              }
+            }
+          },
+          "trigger_conditions": {
+            "items": {
+              "properties": {
+                "value": {
+                  "const": null
+                },
+                "basis": {
+                  "const": "withheld"
+                }
+              }
+            }
+          },
+          "impact": {
+            "const": null
+          },
+          "scope": {
+            "properties": {
+              "components": {
+                "maxItems": 0
+              },
+              "path_candidates": {
+                "maxItems": 0
+              },
+              "apis": {
+                "maxItems": 0
+              }
+            }
+          },
+          "why_missed": {
+            "properties": {
+              "detection": {
+                "const": null
+              },
+              "review": {
+                "const": null
+              },
+              "test": {
+                "const": null
+              }
+            }
+          },
+          "duplicate_candidates": {
+            "items": {
+              "properties": {
+                "reason": {
+                  "const": null
+                }
+              }
+            }
+          },
+          "open_questions": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_classification": {
+            "not": {
+              "const": "reference_only"
+            }
+          }
+        },
+        "required": [
+          "data_classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "failure_mode": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "stated",
+                  "inferred",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "violated_invariant": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "stated",
+                  "inferred",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "stated_countermeasure": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "stated",
+                  "inferred",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "trigger_conditions": {
+            "items": {
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "stated",
+                    "inferred",
+                    "unknown"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "description": "1.1: source_kindで架空fixtureと実チケットを分け、synthetic_dummyを架空専用区分とした。reference_onlyでは主要項目をwithheld・value nullとし、影響・範囲・漏れた理由・重複理由・要確認事項など本文由来の内容値を機械的に拒否する。残せるのは課題／リビジョンID、ハッシュ、フィールド名と不透明な参照、関係・状態等のメタ情報まで。参照文字列へ本文を埋め込むことはスキーマ単体では防げないため、決定的スクリプトと人の監査でも確認する。1.0の抽出はこの版では通らない"
 }

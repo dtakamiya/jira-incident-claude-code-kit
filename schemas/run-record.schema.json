@@ -45,7 +45,8 @@
         "failed",
         "partially_failed",
         "stopped"
-      ]
+      ],
+      "description": "認証失敗・レート制限・ネットワーク到達不能等の全体障害は、入力を列挙できた場合は未着手入力もfailedに数え、完了した入力があればpartially_failed、なければfailedとする。入力を列挙する前に失敗した場合はinputs空・件数すべて0・status failedとし、failuresに範囲と再実行条件を残す。stoppedは設定不足・人の判断等で意図的に止めた場合に使い、全体障害の隠蔽に使わない"
     },
     "inputs": {
       "type": "array",
@@ -202,7 +203,7 @@
         "failed": {
           "type": "integer",
           "minimum": 0,
-          "description": "処理失敗。スキーマ不一致、認証失敗・レート制限・ネットワーク到達不能等の実行全体または一時的な失敗を含む。個別IDの取得不能（unavailable）は含めない"
+          "description": "処理失敗。スキーマ不一致と、認証失敗・レート制限・ネットワーク到達不能等の実行全体または一時的な失敗を含む。入力列挙後の全体障害では未着手入力もここに数え、合計＝入力件数を保つ。個別IDの取得不能（unavailable）は含めない"
         }
       },
       "description": "互いに排他的な終端の扱いの件数。二重計上しない"

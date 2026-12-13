@@ -1,12 +1,13 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source": {
     "issue_id": "dummy-normal-mechanical",
     "jira_key": "DUMMY-1",
     "revision_id": "dummy-rev-1",
     "content_hash": "sha256:dummy"
   },
-  "data_classification": "poc_storage",
+  "source_kind": "synthetic_dummy",
+  "data_classification": "synthetic_dummy",
   "failure_mode": {
     "value": "異なる注文に同じ冪等キーが使い回された",
     "basis": "stated",
@@ -69,6 +70,6 @@
   "extraction": {
     "model": "dummy-model",
     "prompt_version": "1.0",
-    "schema_version": "1.0"
+    "schema_version": "1.1"
   }
 }

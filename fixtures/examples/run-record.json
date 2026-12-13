@@ -17,8 +17,8 @@
     "model": "dummy-model",
     "prompt": "1.0",
     "schemas": {
-      "extraction": "1.0",
-      "pattern_proposal": "1.1"
+      "extraction": "1.1",
+      "pattern_proposal": "1.2"
     },
     "redaction": "1.0"
   },

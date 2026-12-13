@@ -11,6 +11,7 @@
 
 - 設定検証（未記入なら実データ拒否）、スキーマ検証、秘匿化と独立再スキャン、抽出・分類・提案案、実行記録、集計
 - `fixtures/tickets.json` 全件の期待する扱い（取得不能 `unavailable` を `failed` に混ぜないこと、注入疑い `injection_suspicion`、件数合計＝入力件数を含む）を確認するテスト。所有者・期限が未定でも機構確認は完走できますが、P1-N3は未達として分けて報告してください
+- 抽出・提案案は `source_kind`／`data_classification` とも `synthetic_dummy` とし、設定未記入を理由に `reference_only` や `poc_storage` へ倒さないこと。`reference_only` の内容値等を拒否するスキーマ否定系も確認すること
 - `tests/acceptance.md` のダミー完走条件と、ダミーで試せる障害注入
 
 テスト結果の件数と失敗内容を報告し、人の確認を待ってください。

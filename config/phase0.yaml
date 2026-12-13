@@ -61,7 +61,7 @@ llm_and_data:
   provider_retention_and_training: null
   external_llm: null            # true なら送信前全件監査が必須
 
-data_classification:       # reference_only / poc_storage / proposal_ok
+data_classification:       # 実データのみ reference_only / poc_storage / proposal_ok。synthetic_dummyは架空fixture専用でここに書かない
   ticket: null
   run_record: null
   proposal: null
