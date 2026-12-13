@@ -35,7 +35,7 @@ PoCのGoは「Phase 2の対象選定へ進む」という意味だけです。�
 ## 最初に人がやること
 
 1. [docs/design.md](docs/design.md) のA部と、このREADMEを読む。B部は今回承認しない範囲の確認だけに使う。
-2. `config/phase0.yaml` の意思決定シート（承認範囲、責任者／最終判断者／最終承認者、投資上限、判断日、対象範囲、データ条件）を埋める。最終判断者は推進・実装当事者以外にする。
+2. [docs/phase0-checklist.md](docs/phase0-checklist.md)（会議用1枚。正本はdesign.md A2・A3）で確認項目、担当、期限、停止条件を揃え、`config/phase0.yaml` の意思決定シート（承認範囲、責任者／最終判断者／最終承認者、投資上限、判断日、対象範囲、データ条件）を埋める。最終判断者は推進・実装当事者以外にする。
 3. 実装者以外の秘匿化監査者と採点者を決める。実在しなければ開始しない。
 4. 資格情報は現場の承認された方法で用意し、このリポジトリには環境変数**名**だけを書く。実値をファイル、プロンプト、ログへ入れない。
 5. 下の最初のプロンプトをClaude Codeへ渡す。
@@ -90,4 +90,7 @@ JSON／YAMLのパース、JSON Schema自体の妥当性、fixtureとサンプル
 - [docs/implementation-plan.md](docs/implementation-plan.md) — タスク分割と受け入れ条件
 - [docs/security-and-data.md](docs/security-and-data.md) — データ区分と秘匿化監査
 - [docs/poc-rubric.md](docs/poc-rubric.md) — 判定表と写像規則
+- [docs/phase0-checklist.md](docs/phase0-checklist.md) — Phase 0の会議用1枚チェックリスト（正本はdesign.md A2・A3）
 - [fixtures/README.md](fixtures/README.md) — 架空fixtureの説明
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 貢献のしかた（実データを持ち込まない、架空fixtureで再現する）
+- [SECURITY.md](SECURITY.md) — 脆弱性や秘匿情報らしきものの扱い
