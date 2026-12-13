@@ -28,7 +28,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "pattern_id": {
       "type": "string",
@@ -172,12 +172,12 @@
       }
     },
     "owner": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/decided_or_undecided",
+      "description": "所有者。人が決める。未定はundecidedで正式に記録する"
     },
     "expiry": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/decided_or_undecided",
+      "description": "見直し・失効期限または条件。日付に限らない。未定はundecided"
     },
     "source": {
       "type": "object",
@@ -211,8 +211,8 @@
           "minLength": 1
         },
         "expiry": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/decided_text",
+          "description": "機械化待ちの失効期限または条件。暫定観点では決定済みが必須"
         }
       }
     },
@@ -256,6 +256,115 @@
             "string",
             "null"
           ]
+        }
+      }
+    }
+  },
+  "description": "1.1: owner/expiryを決定済み/未定を区別する正式な形へ変更",
+  "$defs": {
+    "decided_or_undecided": {
+      "type": "object",
+      "required": [
+        "decision",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "decided",
+            "undecided"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "decided"
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "not": {
+                  "enum": [
+                    "UNDECIDED",
+                    "undecided",
+                    "TBD",
+                    "tbd",
+                    "UNKNOWN",
+                    "unknown",
+                    "未定",
+                    "不明",
+                    "未決"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "undecided"
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "decided_text": {
+      "type": "object",
+      "required": [
+        "decision",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "const": "decided"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "enum": [
+              "UNDECIDED",
+              "undecided",
+              "TBD",
+              "tbd",
+              "UNKNOWN",
+              "unknown",
+              "未定",
+              "不明",
+              "未決"
+            ]
+          }
         }
       }
     }

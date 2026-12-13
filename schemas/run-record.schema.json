@@ -16,7 +16,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "run_id": {
       "type": "string",
@@ -141,6 +141,7 @@
       "required": [
         "processed",
         "needs_confirmation",
+        "needs_review",
         "quarantined",
         "failed"
       ],
@@ -152,7 +153,13 @@
         },
         "needs_confirmation": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "要確認。必須項目不足・抽象策のみ等でAIが補完しなかった件数"
+        },
+        "needs_review": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "見直し要。差し戻し・取り下げ等を既知照合で検知し、既存提案案の見直しが必要になった件数。要確認とは別に数える"
         },
         "quarantined": {
           "type": "integer",
@@ -162,7 +169,8 @@
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "description": "互いに排他的な終端の扱いの件数。二重計上しない"
     },
     "failures": {
       "type": "array",
@@ -205,5 +213,6 @@
         }
       }
     }
-  }
+  },
+  "description": "1.1: resultsにneeds_review（見直し要）を追加。各入力は終端の扱い1つだけに数え二重計上せず、resultsの合計はinputs件数と一致させる（合計の一致は決定的スクリプトで検証する）"
 }

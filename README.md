@@ -45,7 +45,7 @@ PoCのGoは「Phase 2の対象選定へ進む」という意味だけです。�
 ## Claude Codeへ渡す最初のプロンプト
 
 ```text
-このリポジトリの CLAUDE.md、README.md、docs/design.md、docs/implementation-plan.md を読んでください。
+このリポジトリの CLAUDE.md、README.md、docs/design.md（prompts/01が指定する必読節A1〜A7・A11。自己判断で省略せず、報告に読んだ節と未読節を明記）、docs/implementation-plan.md を読んでください。
 まだ実装も実データ取得もしないでください。
 
 まず prompts/01-phase0-investigation.md に従い、現場の既存ハーネス／レビュースキル／リポジトリ規約と、
@@ -73,7 +73,7 @@ config/phase0.yaml の未記入・未確認事項を調査して、確認結果�
 python3 tools/validate_kit.py
 ```
 
-JSON／YAMLのパース、JSON Schema自体の妥当性、fixtureとサンプルのスキーマ検証、Markdownの相対リンク確認を行います。`jsonschema` と `PyYAML` が無い環境では、その旨を表示して該当チェックを失敗として扱います（黙って合格にしません）。現場の依存関係管理規約に従って用意してください。
+JSON／YAMLのパース、JSON Schema自体の妥当性、fixtureとサンプルのスキーマ検証、Markdownの相対リンク確認を行います。`jsonschema` と `PyYAML` が無い環境では、部分的な合格数を出さず、依存不足として明確に失敗し検証未完了と表示します。ダミー実装や検証の前に、利用組織で承認された環境・方法で依存を用意・確認してください。承認された用意方法が確認できない場合は停止して報告し、黙って代替実装へ進まないでください。スキーマ検証器の自作は基準実装との同等性テストなしでは不可です。
 
 ## 完了の定義
 
