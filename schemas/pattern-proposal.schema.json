@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pattern-proposal.schema.json",
+  "title": "実行パターン案 (design.md A9-A10)。Phase 1では提案案のみ",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "pattern_id",
+    "status",
+    "data_classification",
+    "routing",
+    "validity",
+    "existing_countermeasure_check",
+    "selector",
+    "check",
+    "required_evidence",
+    "context_to_read",
+    "verdicts",
+    "severity",
+    "enforcement",
+    "remediation",
+    "false_positive_conditions",
+    "owner",
+    "expiry",
+    "source",
+    "judgment_materials"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "pattern_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "proposal",
+      "description": "Phase 1では提案案のみ。shadow運用・active化は範囲外"
+    },
+    "data_classification": {
+      "enum": [
+        "reference_only",
+        "poc_storage",
+        "proposal_ok"
+      ]
+    },
+    "routing": {
+      "enum": [
+        "component_or_mechanical_guard",
+        "test",
+        "review_skill",
+        "design_skill",
+        "operations",
+        "raw_only"
+      ]
+    },
+    "validity": {
+      "enum": [
+        "already_mechanically_prevented",
+        "countermeasure_incomplete",
+        "abstract_or_insufficient_causality",
+        "location_not_confirmed_statically",
+        "valid_and_unaddressed",
+        "unknown"
+      ]
+    },
+    "existing_countermeasure_check": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selector": {
+      "type": "object",
+      "required": [
+        "paths",
+        "file_types",
+        "apis",
+        "dependencies",
+        "config_keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "file_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "apis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "config_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "context_to_read": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "required": [
+        "ok",
+        "ng",
+        "unknown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ng": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ]
+    },
+    "enforcement": {
+      "const": "advisory"
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "false_positive_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expiry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "issue_id",
+        "revision_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "issue_id": {
+          "type": "string"
+        },
+        "revision_id": {
+          "type": "string"
+        }
+      }
+    },
+    "temporary_until": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "mechanization_issue_proposal",
+        "expiry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mechanization_issue_proposal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiry": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "judgment_materials": {
+      "type": "object",
+      "required": [
+        "impact",
+        "recurrence_likelihood",
+        "detectability",
+        "implementation_size",
+        "deadline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "impact": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recurrence_likelihood": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detectability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implementation_size": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

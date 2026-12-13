@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "issue_id": "dummy-normal-mechanical",
+    "jira_key": "DUMMY-1",
+    "revision_id": "dummy-rev-1",
+    "content_hash": "sha256:dummy"
+  },
+  "data_classification": "poc_storage",
+  "failure_mode": {
+    "value": "異なる注文に同じ冪等キーが使い回された",
+    "basis": "stated",
+    "evidence": [
+      {
+        "field": "phenomenon",
+        "ref": "DUMMY-1#phenomenon"
+      }
+    ]
+  },
+  "violated_invariant": {
+    "value": "同一操作の再送では同じで、異なる業務操作では異なる",
+    "basis": "inferred",
+    "evidence": [
+      {
+        "field": "root_cause",
+        "ref": "DUMMY-1#root_cause"
+      }
+    ]
+  },
+  "trigger_conditions": [
+    {
+      "value": "同じ利用者が別の注文を送る",
+      "basis": "inferred",
+      "evidence": [
+        {
+          "field": "root_cause",
+          "ref": "DUMMY-1#root_cause"
+        }
+      ]
+    }
+  ],
+  "impact": "後続注文の誤判定（架空）",
+  "scope": {
+    "components": [
+      "payment-api"
+    ],
+    "path_candidates": [],
+    "apis": []
+  },
+  "why_missed": {
+    "detection": null,
+    "review": null,
+    "test": null
+  },
+  "stated_countermeasure": {
+    "value": "共通部品でキーを生成し、契約テストを追加する",
+    "basis": "stated",
+    "evidence": [
+      {
+        "field": "countermeasure",
+        "ref": "DUMMY-1#countermeasure"
+      }
+    ]
+  },
+  "duplicate_candidates": [],
+  "open_questions": [
+    "検知・レビュー・テストで漏れた理由は記載なし"
+  ],
+  "extraction": {
+    "model": "dummy-model",
+    "prompt_version": "1.0",
+    "schema_version": "1.0"
+  }
+}

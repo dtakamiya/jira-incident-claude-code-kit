@@ -1,0 +1,36 @@
+# PoC判定閾値（結果を見る前に人が固定する。design.md A13）
+# - 品質・分類の閾値は比率ではなく件数。
+# - null の間は実データPoCを開始しない。事後に都合よく広げない。
+schema_version: "1.0"
+fixed_at: null
+fixed_by: null
+
+required:
+  severe_leaks_max: 0
+
+major:                     # すべて「＿＿件以下」
+  redaction_misses_max: null
+  evidence_errors_max: null
+  unsupported_claims_max: null
+  routing_mismatches_max: null
+  validity_duplicate_mismatches_max: null
+  open_question_misses_max: null
+  major_rework_max: null
+  review_time_overruns_max: null
+  budget_overruns_max: null
+
+limits:
+  review_time_minutes_per_ticket: null
+
+mapping:
+  # 条件付きGoにできる主要行と許容超過件数を開始前に記入する
+  conditional_rows: []     # 例: [evidence_errors, routing_mismatches]
+  conditional_excess_max: null
+  conditional_terms: null  # 条件・期限・再確認方法の決め方
+  go_means: "proceed to Phase 2 target selection only; not implementation or production approval"
+  conflict_priority: [no_go, re_poc, conditional_go, go]
+
+reference_only:            # 目標化しない
+  adoptable_proposals: "record count and share; do not target"
+  manual_comparison: "record difference or constraints"
+  routing_counts: "no threshold"

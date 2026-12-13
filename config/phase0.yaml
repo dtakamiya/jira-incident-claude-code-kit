@@ -1,0 +1,103 @@
+# Phase 0確認結果（人が記入する）
+# - 秘密値（トークン等）を書かない。環境変数名だけを書く。
+# - 必須項目が null / 空 / プレースホルダの間、実装は実データ処理を拒否すること。
+# - 未確認は null のままにし、推測で埋めない。
+schema_version: "1.0"
+
+decision_sheet:            # design.md A1
+  approved_scope: "Phase 0-1 only; no automatic MR, product changes, or distribution"
+  accountable_owner: null  # 責任者（役割名でも可）
+  accountable_owner_deputy: null
+  final_decision_maker: null   # 推進・実装当事者以外
+  final_approvers: []           # 対象ごとの承認権限者 [{target: ..., approver: ...}]
+  participants: []
+  data_approver: null           # 規程・データ承認者
+  redaction_auditor: null       # 実装者以外
+  scorers: []
+  investment_limit:
+    money: null
+    human_time: null
+    overrun_rule: null          # 超過時の停止・再承認
+  decision_dates:
+    phase0_end: null
+    phase1_end: null
+  tie_breaker: null             # 意見が割れた場合の決定者
+  owner_absence_fallback: null
+
+target_scope:
+  jira_projects: []
+  issue_types: []
+  period: {from: null, to: null}
+  approved_statuses: []         # 根本原因・再発防止策が承認済みとみなす状態
+  products: []
+
+jira:                      # A3: 形態・版・制約は実環境で確認する。断定しない
+  form: null               # 例: cloud / data-center / other
+  version: null
+  stable_issue_id_field: null
+  auth_method: null
+  credential_env_vars: []  # 環境変数名だけ。実値を書かない
+  required_fields:
+    phenomenon: null       # 事象（専用欄か自由記述かも記録）
+    root_cause: null
+    countermeasure: null
+    target: null
+    approval_state: null
+  field_allowlist: []
+  include_attachments: false
+  include_comments: false
+  search:
+    pagination: null
+    result_limit: null
+    endpoint_notes: null
+    rate_limit: null
+  deletion_vs_permission_loss_distinguishable: null  # false なら「取得不能」にまとめる
+
+llm_and_data:
+  ticket_send_allowed: null
+  product_code_send_allowed: null
+  product_code_read_scope: []   # 読むリポジトリと範囲
+  static_check_conditions: null
+  provider_retention_and_training: null
+  external_llm: null            # true なら送信前全件監査が必須
+
+data_classification:       # reference_only / poc_storage / proposal_ok
+  ticket: null
+  run_record: null
+  proposal: null
+  score: null
+  derived_inherits_source: true
+  downgrade_requires_human_approval: true
+
+poc_outputs:
+  storage: null
+  viewers: []
+  retention: null
+  deletion_method: null
+  run_record_location: null
+
+redaction:
+  severe_leak_definition: null  # 規程・データ承認者が確定する
+  ground_truth_labeler: null
+  rescan_method: null           # 秘匿化そのものと異なる手法
+  expanded_audit_ticket_count: null
+
+sample:
+  proposal_ticket_count: null   # 目安10〜20件。統計的根拠のある数ではない
+  selection_method: null
+  exclusion_reasons: []
+  independent_scorers: null
+  disagreement_rule: null
+  manual_baseline_scope: null
+
+checks:
+  phase1_required: []      # A3必須表。{item, owner, contact, deadline, result, evidence, constraints}
+  research_only: []        # A3調査のみ。決定はPhase 2判断まで
+
+inventory:                 # A4。分母付きで記録する
+  ticket_counts: null
+  field_completeness: null
+  duplicate_oneoff_insufficient_abstract: null
+  routing_outlook_and_links: null
+  current_manual_work: null
+  total_cost_materials: null

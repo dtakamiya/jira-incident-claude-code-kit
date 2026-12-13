@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "run_ids": [
+    "dummy-run-1"
+  ],
+  "scorers": [
+    "example-scorer"
+  ],
+  "metrics": {
+    "severe_leaks": {
+      "count": 0,
+      "denominator": 1
+    },
+    "redaction_misses": {
+      "count": 0,
+      "denominator": 1
+    },
+    "evidence_errors": {
+      "count": 0,
+      "denominator": 1
+    },
+    "unsupported_claims": {
+      "count": 0,
+      "denominator": 1
+    },
+    "routing_mismatches": {
+      "count": 0,
+      "denominator": 1
+    },
+    "validity_duplicate_mismatches": {
+      "count": 0,
+      "denominator": 1
+    },
+    "open_question_misses": {
+      "count": 0,
+      "denominator": 1
+    },
+    "major_rework": {
+      "count": 0,
+      "denominator": 1
+    },
+    "review_time_overruns": {
+      "count": 0,
+      "denominator": 1
+    },
+    "budget_overruns": {
+      "count": 0,
+      "denominator": 1
+    }
+  },
+  "reference": {
+    "adoptable_proposals": {
+      "count": 1,
+      "denominator": 1
+    },
+    "manual_comparison": null,
+    "routing_counts": {
+      "component_or_mechanical_guard": 1
+    }
+  },
+  "decision": null
+}

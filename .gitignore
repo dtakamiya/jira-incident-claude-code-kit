@@ -1,0 +1,8 @@
+# PoC成果物と実行記録は既定でGit外（保存先は config/phase0.yaml で決める）
+runs/
+outputs/
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/

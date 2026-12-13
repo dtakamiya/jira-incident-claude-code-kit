@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "run_id": "dummy-run-1",
+  "mode": "dummy",
+  "started_at": "2026-01-01T00:00:00Z",
+  "finished_at": "2026-01-01T00:01:00Z",
+  "status": "succeeded",
+  "inputs": [
+    {
+      "issue_id": "dummy-normal-mechanical",
+      "content_hash": "sha256:dummy",
+      "fetch_state": "fetched"
+    }
+  ],
+  "versions": {
+    "model": "dummy-model",
+    "prompt": "1.0",
+    "schema": "1.0",
+    "redaction": "1.0"
+  },
+  "pre_send_audit": null,
+  "results": {
+    "processed": 1,
+    "needs_confirmation": 0,
+    "quarantined": 0,
+    "failed": 0
+  },
+  "failures": [],
+  "side_effects": {
+    "mr_or_issue_created": false,
+    "jira_writeback": false,
+    "distribution": false,
+    "real_mr_comments": false
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "pattern_id": "dummy-idempotency-key",
+  "status": "proposal",
+  "data_classification": "proposal_ok",
+  "routing": "component_or_mechanical_guard",
+  "validity": "valid_and_unaddressed",
+  "existing_countermeasure_check": "架空fixtureのため既存対策なしとして記録",
+  "selector": {
+    "paths": [],
+    "file_types": [],
+    "apis": [
+      "payment-api"
+    ],
+    "dependencies": [],
+    "config_keys": []
+  },
+  "check": "冪等キーが注文と操作種別を含む共通部品で生成されている",
+  "required_evidence": [
+    "キー生成箇所",
+    "契約テスト"
+  ],
+  "context_to_read": [
+    "共通部品の契約"
+  ],
+  "verdicts": {
+    "ok": "共通部品経由で注文と操作種別を含む",
+    "ng": "利用者単位だけで生成している",
+    "unknown": "生成箇所を確認できない"
+  },
+  "severity": "high",
+  "enforcement": "advisory",
+  "remediation": "共通部品へ置き換え、契約テストを追加する",
+  "false_positive_conditions": [
+    "同一操作の再送"
+  ],
+  "owner": "example-owner",
+  "expiry": "2027-01-01",
+  "source": {
+    "issue_id": "dummy-normal-mechanical",
+    "revision_id": "dummy-rev-1"
+  },
+  "temporary_until": null,
+  "judgment_materials": {
+    "impact": "high",
+    "recurrence_likelihood": "medium",
+    "detectability": "high",
+    "implementation_size": "medium",
+    "deadline": null
+  }
+}

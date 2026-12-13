@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run-record.schema.json",
+  "title": "版付き実行記録。原文を含めない",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "mode",
+    "started_at",
+    "status",
+    "inputs",
+    "versions",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": [
+        "dummy",
+        "real"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "partially_failed",
+        "stopped"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "issue_id",
+          "content_hash",
+          "fetch_state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "issue_id": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fetch_state": {
+            "enum": [
+              "fetched",
+              "returned_or_withdrawn",
+              "unavailable",
+              "quarantined",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "required": [
+        "model",
+        "prompt",
+        "schema",
+        "redaction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "redaction": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pre_send_audit": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "auditor",
+        "audited_at",
+        "payload_hash",
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "auditor": {
+          "type": "string"
+        },
+        "audited_at": {
+          "type": "string"
+        },
+        "payload_hash": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "required": [
+        "processed",
+        "needs_confirmation",
+        "quarantined",
+        "failed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needs_confirmation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scope",
+          "reason",
+          "retry_condition"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "retry_condition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "side_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mr_or_issue_created": {
+          "const": false
+        },
+        "jira_writeback": {
+          "const": false
+        },
+        "distribution": {
+          "const": false
+        },
+        "real_mr_comments": {
+          "const": false
+        }
+      }
+    }
+  }
+}
